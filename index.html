@@ -1,18 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dead Shift — Basement Siege</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="shell">
   <header><div class="brand"><span class="brand-icon">✦</span><div><h1>DEAD SHIFT</h1><p>BASEMENT SIEGE <span> / </span> A SURVIVAL GAME</p></div></div><div class="header-right"><span class="status-dot"></span> SECTOR 09 <span class="divider">//</span> NIGHT SHIFT</div></header>
   <section class="game-wrap" aria-label="Game area">
+    <canvas id="world" width="960" height="600" aria-hidden="true" hidden></canvas>
     <canvas id="game" width="960" height="600" aria-label="Top down zombie survival game"></canvas>
-    <div id="overlay" class="overlay"><div class="intro"><div class="eyebrow">A LONG NIGHT UNDERGROUND</div><h2>THE DEAD<br><em>DON'T CLOCK OUT.</em></h2><p>Three floors. A whole lot of hungry dead.<br>Hold the basement and make it out alive.</p><fieldset class="loadout"><legend>CHOOSE YOUR STARTING WEAPON</legend><label><input type="radio" name="starting-weapon" value="0" checked><span>PISTOL<small>STEADY SHOTS</small></span></label><label><input type="radio" name="starting-weapon" value="1"><span>UZI<small>RAPID FIRE</small></span></label><label><input type="radio" name="starting-weapon" value="2"><span>BAT<small>CLOSE RANGE</small></span></label></fieldset><button id="start">START YOUR SHIFT <span>→</span></button><div class="intro-foot">BEST PLAYED WITH A MOUSE & KEYBOARD</div></div></div>
+    <div id="touch-area"></div>
+    <div id="stick-move" class="stick" hidden><i></i></div>
+    <div id="stick-aim" class="stick" hidden><i></i></div>
+    <div id="touch-bar" hidden>
+      <div class="t-top"><span id="t-health"></span><span id="t-floor"></span><button id="t-skip" hidden></button><span id="t-scrap"></span><button id="t-menu" aria-label="Menu">☰</button></div>
+      <div class="t-side"><button id="t-gun" hidden></button><button id="t-swap"></button><button id="t-dash">DASH</button></div>
+      <div class="t-bottom"><div id="t-turret" hidden><button id="t-fix"></button><button id="t-sell"></button></div><div id="t-tools" hidden><button data-tool="1"></button><button data-tool="2"></button><button data-tool="3"></button><button data-tool="4"></button><button data-tool="5"></button><button data-tool="6"></button><button data-tool="7"></button></div><button id="t-build" hidden>BUILD</button></div>
+    </div>
+    <button id="menu-leave" hidden>LEAVE THE GAME</button>
+    <div id="rotate">TURN YOUR PHONE SIDEWAYS TO PLAY</div>
+    <div id="overlay" class="overlay">
+      <div class="intro" id="screen-title"><div class="eyebrow">A LONG NIGHT UNDERGROUND</div><h2>THE DEAD<br><em>DON'T CLOCK OUT.</em></h2><p>This basement has no bottom, and the dead never stop.<br>How deep can you get before they get you?</p><fieldset class="loadout"><legend>CHOOSE YOUR STARTING WEAPON</legend><label><input type="radio" name="starting-weapon" value="0" checked><span>PISTOL<small>STEADY SHOTS</small></span></label><label><input type="radio" name="starting-weapon" value="1"><span>UZI<small>RAPID FIRE</small></span></label><label><input type="radio" name="starting-weapon" value="2"><span>BAT<small>CLOSE RANGE</small></span></label></fieldset><button id="start">START YOUR SHIFT <span>→</span></button> <button id="together" class="quiet" hidden>PLAY TOGETHER</button><div class="intro-foot"><span id="best">SOLO, OR UP TO 4 PLAYERS ON THE SAME WI-FI</span></div></div>
+      <div class="intro" id="screen-lobby" hidden><div class="eyebrow">2 TO 4 PLAYERS, SAME WI-FI</div>
+        <div id="lobby-join"><h2 class="small">PLAY <em>TOGETHER.</em></h2><label class="field">YOUR NAME<input id="player-name" maxlength="12" autocomplete="off" placeholder="COP"></label></div>
+        <div id="lobby-room" hidden><h2 class="small">ROOM <em id="lobby-code"></em></h2><p>Others on this Wi-Fi open <b id="lobby-address"></b><br>choose PLAY TOGETHER and tap this room.</p><ul id="lobby-players"></ul><button id="lobby-start">START THE SHIFT <span>→</span></button> <button id="lobby-leave" class="quiet">LEAVE</button><div class="intro-foot" id="lobby-wait"></div></div>
+        <div id="lobby-actions"><div class="field">OPEN ROOMS<div id="lobby-rooms"></div></div><div class="join-row"><button id="lobby-create">CREATE A ROOM</button><input id="room-code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code"><button id="lobby-enter">JOIN</button> <button id="lobby-back" class="quiet">BACK</button></div></div>
+        <div class="error" id="lobby-error" role="status"></div>
+      </div>
+      <div class="intro" id="screen-end" hidden><div class="eyebrow" id="end-label"></div><h2>THE BASEMENT<br><em>WON THIS TIME.</em></h2><p><span id="end-result"></span><br><span id="end-kills"></span></p><button id="restart">CLOCK IN AGAIN <span>→</span></button> <button id="leave" class="quiet" hidden>LEAVE THE ROOM</button><div class="intro-foot"><span id="end-wait"></span> <span id="end-best"></span></div></div>
+    </div>
   </section>
-  <footer><div class="control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE</span></div><div class="control"><span class="mouse">◉</span><span>AIM & FIRE</span></div><div class="control"><kbd>Q</kbd><span>SWITCH WEAPON</span></div><div class="control"><kbd>1</kbd><kbd>2</kbd><span>BUILD DEFENSE</span></div><div class="control"><kbd>R</kbd><span>UPGRADE WEAPON</span></div><div class="control"><kbd>ESC</kbd><span>CANCEL BUILD / PAUSE</span></div></footer>
+  <footer><div class="control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE</span></div><div class="control"><span class="mouse">◉</span><span>AIM &amp; FIRE</span></div><div class="control"><kbd>SPACE</kbd><span>DASH</span></div><div class="control"><kbd>1</kbd>-<kbd>6</kbd><span>BUILD TURRETS</span></div><div class="control"><kbd>F</kbd><span>FIX TURRET</span></div><div class="control"><kbd>E</kbd><span>UPGRADE GUN</span></div><div class="control"><kbd>ESC</kbd><span>PAUSE &amp; ALL CONTROLS</span></div><div class="control"><kbd>M</kbd><span>MUTE</span></div></footer>
   <div class="subfooter"><span>KEEP THE LIGHTS ON. KEEP THE DEAD OUT.</span><span>BUILT FOR THE GRAVEYARD SHIFT ✦</span></div>
-</main><script src="game.js"></script>
+</main><script src="music.js"></script><script src="sim.js"></script><script src="net.js"></script><script src="touch.js"></script><script src="effects.js"></script><script src="engine.js"></script><script src="scene.js"></script><script src="game.js"></script>
 </body></html>
